@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SACCO | Rotation Engine v3.2</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@200;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="nfs-pro-theme" data-theme="racer">
+<!-- 🚦 LOCKED: CINEMATIC LOGIN GATEWAY V3.3 | DO NOT ALTER LAYOUT OR IDS -->
+    <div id="loginWall" class="login-gateway active">
+        <div class="gateway-visual">
+            <div class="visual-bg"></div>
+            <div class="visual-overlay">
+                <div class="brand-badge"><i class="fas fa-shield-alt"></i> <span>FIX ZONE X PRINTS</span></div>
+                <div class="visual-text"><h2>THE STARTING GRID</h2><p>Professional SACCO Scheduling & Staging Controls</p></div>
+            </div>
+        </div>
+        <div class="gateway-control">
+            <div id="loginCard" class="glass-panel">
+                <header class="auth-header"><h1>SECURE CHECK-IN</h1><p>GRID AUTHENTICATION REQUIRED</p></header>
+                <form id="directLoginForm" class="nfs-form">
+                    <div class="form-grid">
+                        <div class="input-field"><i class="fas fa-envelope"></i><input type="email" id="loginEmail" placeholder="Email" required></div>
+                        <div class="input-field"><i class="fas fa-lock"></i><input type="password" id="loginPass" placeholder="Password" required></div>
+                    </div>
+                    <button type="submit" class="btn-ignition pulsing">START THE ENGINE <i class="fas fa-bolt"></i></button>
+                    <!-- Moved recovery link below -->
+                </form>
+
+                <div class="google-auth-box" style="margin-top: 30px;">
+                    <div id="g_id_onload" data-client_id="YOUR_GOOGLE_CLIENT_ID_HERE" data-context="signin" data-ux_mode="popup" data-callback="handleGoogleSignIn"></div>
+                    <div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="filled_black" data-text="continue_with" data-size="large"></div>
+                    
+                    <a href="#" id="forgotPassBtn" class="recovery-link" style="text-align: center; margin-top: 25px;">Forgot Password?</a>
+                </div>
+            </div>
+            <!-- RECOVERY PANEL -->
+            <div id="recoveryCard" class="glass-panel hidden">
+                 <header class="auth-header"><h1>RECOVERY</h1><p>IDENTIFY ACCOUNT SIGNAL</p></header>
+                 <div id="stepIdentify">
+                    <div class="input-field"><i class="fas fa-envelope"></i><input type="text" id="recoverHandle" placeholder="Email/Phone"></div>
+                    <button id="sendRecoveryCodeBtn" class="btn-ignition cyan">DISPATCH CODE</button>
+                 </div>
+                 <div id="stepVerify" class="hidden">
+                    <div class="otp-grid"><input type="text" maxlength="6" id="otpCode" placeholder="000000"></div>
+                    <button id="verifyRacerBtn" class="btn-ignition orchid">VERIFY CODE</button>
+                 </div>
+                 <div id="stepReset" class="hidden">
+                    <div class="input-field"><i class="fas fa-key"></i><input type="password" id="newPass" placeholder="New Key"></div>
+                    <button id="finalizeResetBtn" class="btn-ignition green">REFRESH GRID KEY</button>
+                 </div>
+                 <a href="#" id="backToLogin" class="recovery-link" style="margin-top: 20px;">Return to Check-in</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GRID DASHBOARD -->
+    <div id="appInterface" class="app-interface hidden">
+        <nav id="sidebar" class="nfs-nav-sidebar">
+            <div class="sidebar-top"><i class="fas fa-tachometer-alt neon-cyan"></i> <span>GRID OPS</span></div>
+            <ul class="nav-links">
+                <li class="active" id="navDash"><a href="#"><i class="fas fa-th-large"></i> DASHBOARD</a></li>
+                <li id="navSchedules"><a href="#"><i class="fas fa-calendar-alt"></i> SCHEDULES</a></li>
+                <li id="navAdmin" class="hidden"><a href="#"><i class="fas fa-shield-alt neon-orchid"></i> ADMIN PANEL</a></li>
+            </ul>
+            <div class="theme-control">
+                <p>STYLE GRID</p>
+                <button class="theme-btn active" data-style="racer">RACER NEON</button>
+                <button class="theme-btn" data-style="professional">PROFESSIONAL</button>
+            </div>
+            <div class="sidebar-user">
+                <div class="user-meta">
+                   <p id="userDisplayName">RACER NAME</p>
+                   <small id="userDisplayEmail">racer@gmail.com</small>
+                </div>
+                <button id="logoutBtn"><i class="fas fa-power-off"></i> Log Out</button>
+            </div>
+        </nav>
+
+        <main class="grid-main-content">
+            <!-- DASHBOARD VIEW -->
+            <section id="dashView">
+                <div class="dash-header">
+                    <div class="dash-greeting">
+                        <h2>WELCOME TO THE GRID</h2>
+                        <p id="currentDateDisplay">Loading Date...</p>
+                    </div>
+                    <div class="dash-actions">
+                        <button class="btn-nfs-small cyan" onclick="document.getElementById('navSchedules').click()"><i class="fas fa-calendar-alt"></i> OPEN SCHEDULER</button>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="nfs-stat-card"><p>ACTIVE RACERS</p><h2 id="statActive">13</h2><i class="fas fa-bolt neon-cyan"></i></div>
+                    <div class="nfs-stat-card"><p>DAILY TRIPS</p><h2 id="statTrips">0</h2><i class="fas fa-route neon-green"></i></div>
+                    <div class="nfs-stat-card"><p>GRID REVENUE</p><h2 id="statEarnings">$0.00</h2><i class="fas fa-wallet neon-orchid"></i></div>
+                </div>
+
+                <div class="dash-grid-layout">
+                    <div class="timeline-box">
+                        <div class="box-header">
+                            <h3><i class="fas fa-broadcast-tower neon-cyan"></i> LIVE TIMELINE</h3>
+                            <span class="pulse-indicator"></span>
+                        </div>
+                        <div id="vehicleQueue" class="nfs-queue">
+                            <div class="empty-state">No vehicles currently in queue.</div>
+                        </div>
+                    </div>
+
+                    <div class="activity-box">
+                        <div class="box-header">
+                            <h3><i class="fas fa-history neon-orchid"></i> SYSTEM LOGS</h3>
+                        </div>
+                        <ul class="activity-list">
+                            <li><i class="fas fa-check-circle neon-green"></i> Secure connection established</li>
+                            <li><i class="fas fa-user-plus neon-cyan"></i> 13 Racers verified in system</li>
+                            <li><i class="fas fa-shield-alt neon-orchid"></i> Admin gateway active</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CORE SCHEDULER VIEW (RESTORED) -->
+            <section id="schedulesView" class="hidden">
+                <div class="glass-panel no-padding shadow-none" style="background: var(--bg-card); border-color: var(--border-color); width: 100%; max-width: 100%;">
+                    <header class="section-header no-print">
+                        <h3 style="font-family: 'Orbitron', sans-serif;">SACCO ROTATION ENGINE</h3>
+                        <div class="actions">
+                            <button id="generateBtn" class="btn-nfs-small cyan">GENERATE CHART</button>
+                            <button id="pdfBtn" class="btn-nfs-small green">CONVERT TO PDF <i class="fas fa-file-pdf"></i></button>
+                        </div>
+                    </header>
+                    
+                    <div class="scheduler-controls no-print" style="padding: 30px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; border-bottom: 1px solid var(--border-color);">
+                        <div class="input-group">
+                            <label>SACCO NAME</label>
+                            <input type="text" id="saccoName" value="SUAM DRIVERS SACCO P.O BOX, BUKWO">
+                        </div>
+                        <div class="input-group">
+                            <label>STAGE</label>
+                            <input type="text" id="stageName" value="SUAM STAGE">
+                        </div>
+                        <div class="input-group">
+                            <label>CAR TYPE</label>
+                            <input type="text" id="carType" value="PROBOX">
+                        </div>
+                        <div class="input-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div><label>MONTH</label><select id="schedMonth"></select></div>
+                            <div><label>YEAR</label><select id="schedYear"></select></div>
+                        </div>
+                    </div>
+                    <div class="scheduler-controls no-print" style="padding: 20px 30px;">
+                         <label>VEHICLE NUMBERS (Comma Separated)</label>
+                         <textarea id="carNumbers" rows="3" style="width: 100%; margin-top: 10px;">803,374,869,740,209,659,675,019,988,310,074,379,453</textarea>
+                    </div>
+
+                    <!-- THE OFFICIAL PDF REPORT -->
+                    <div id="pdfReport" class="official-report">
+                        <div class="report-header">
+                            <h2 id="reportTitleHeader">--</h2>
+                            <h3 id="reportStageHeader">--</h3>
+                        </div>
+                        <div class="report-table-wrapper">
+                            <table id="rotationTable">
+                                <thead><tr id="rotationHeader"></tr></thead>
+                                <tbody id="rotationBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="report-footer">
+                            <p>SIGN;…………………………………………….</p>
+                            <p><strong>VICE CHAIRMAN</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN VIEW -->
+            <section id="adminView" class="hidden"></section>
+
+            <footer class="app-footer no-print">
+                <img src="logo.png" alt="FixZoneXprints" onerror="this.style.display='none'">
+                <span>Powered by FixZoneXprints | High-Performance IT & Print Solutions</span>
+            </footer>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
