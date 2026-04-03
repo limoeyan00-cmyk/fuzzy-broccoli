@@ -63,11 +63,111 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
     initRacerDB();
+    
+    // --- Fleet Management Logic ---
+    const initFleetDB = () => {
+        let vehicles = JSON.parse(localStorage.getItem('nfs_vehicles') || '[]');
+        if (vehicles.length === 0) {
+            // Initial default fleet from your original code
+            const defaults = ["803", "374", "869", "740", "209", "659", "675", "019", "988", "310", "074", "379", "453"];
+            vehicles = defaults.map((plate, index) => ({ id: Date.now() + index, plate }));
+            localStorage.setItem('nfs_vehicles', JSON.stringify(vehicles));
+        }
+        syncFleetToScheduler();
+    };
+
+    const syncFleetToScheduler = () => {
+        const vehicles = JSON.parse(localStorage.getItem('nfs_vehicles') || '[]');
+        if (carNumbersInput) {
+            carNumbersInput.value = vehicles.map(v => v.plate).join(',');
+        }
+    };
+
+    const renderAdminFleet = () => {
+        const vehicles = JSON.parse(localStorage.getItem('nfs_vehicles') || '[]');
+        adminView.innerHTML = `
+            <div class="dash-header">
+                <div class="dash-greeting"><h2>ADMINISTRATION CONTROLS</h2><p>Manage SACCO Fleet Registry</p></div>
+            </div>
+            <div class="fleet-manager">
+                <div class="fleet-card">
+                    <form id="addVehicleForm" class="fleet-form-inline">
+                        <div class="input-group">
+                            <label>REGISTER NEW VEHICLE NUMBER</label>
+                            <input type="text" id="newVehiclePlate" placeholder="e.g. 243" required>
+                        </div>
+                        <button type="submit" class="btn-ignition pulsing cyan">ADD VEHICLE <i class="fas fa-plus"></i></button>
+                    </form>
+                    <div id="fleetGrid" class="fleet-grid">
+                        <!-- Vehicles will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        `;
+
+        const fleetGrid = document.getElementById('fleetGrid');
+        vehicles.forEach(v => {
+            const tag = document.createElement('div');
+            tag.className = 'vehicle-tag';
+            tag.innerHTML = `
+                <span>${v.plate}</span>
+                <div class="actions">
+                    <button class="action-btn edit" onclick="window.editVehicle(${v.id})"><i class="fas fa-edit"></i></button>
+                    <button class="action-btn delete" onclick="window.deleteVehicle(${v.id})"><i class="fas fa-trash-alt"></i></button>
+                </div>
+            `;
+            fleetGrid.appendChild(tag);
+        });
+
+        document.getElementById('addVehicleForm').onsubmit = (e) => {
+            e.preventDefault();
+            const plate = document.getElementById('newVehiclePlate').value.trim();
+            if (plate) {
+                const vehicles = JSON.parse(localStorage.getItem('nfs_vehicles') || '[]');
+                vehicles.push({ id: Date.now(), plate });
+                localStorage.setItem('nfs_vehicles', JSON.stringify(vehicles));
+                renderAdminFleet();
+                syncFleetToScheduler();
+            }
+        };
+    };
+
+    // Global exposure for the buttons
+    window.deleteVehicle = (id) => {
+        if (confirm("Remove this vehicle from the grid?")) {
+            let vehicles = JSON.parse(localStorage.getItem('nfs_vehicles') || '[]');
+            vehicles = vehicles.filter(v => v.id !== id);
+            localStorage.setItem('nfs_vehicles', JSON.stringify(vehicles));
+            renderAdminFleet();
+            syncFleetToScheduler();
+        }
+    };
+
+    window.editVehicle = (id) => {
+        const vehicles = JSON.parse(localStorage.getItem('nfs_vehicles') || '[]');
+        const v = vehicles.find(v => v.id === id);
+        const newPlate = prompt("Edit Vehicle Number:", v.plate);
+        if (newPlate !== null && newPlate.trim() !== "") {
+            v.plate = newPlate.trim();
+            localStorage.setItem('nfs_vehicles', JSON.stringify(vehicles));
+            renderAdminFleet();
+            syncFleetToScheduler();
+        }
+    };
+
+    initFleetDB();
 
     const checkAuth = () => {
         const session = localStorage.getItem('sacco_session_v3.2');
         if (session) {
             currentUser = JSON.parse(session);
+            
+            // SECURITY MIGRATION: Ensure old sessions have an active role
+            if (!currentUser.activeRole) {
+                currentUser.activeRole = (currentUser.role === 'admin') ? 'admin' : 'driver';
+                localStorage.setItem('sacco_session_v3.2', JSON.stringify(currentUser));
+            }
+            
             showApp();
         } else {
             loginWall.classList.add('active');
@@ -79,7 +179,6 @@ document.addEventListener('DOMContentLoaded', () => {
         appInterface.classList.remove('hidden');
         document.getElementById('userDisplayName').innerText = currentUser.name.toUpperCase();
         document.getElementById('userDisplayEmail').innerText = currentUser.email;
-        if (currentUser.role === 'admin') navAdmin.classList.remove('hidden');
 
         const cd = document.getElementById('currentDateDisplay');
         if (cd) cd.innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).toUpperCase();
@@ -133,6 +232,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         pdfReport.style.display = 'block';
+        
+        // Ensure buttons pop up in header after generation
+        if (pdfBtn) pdfBtn.style.display = 'inline-block';
+        const hdb = document.getElementById('headerDownloadBtn');
+        if (hdb) hdb.style.display = 'inline-block';
     };
 
     // --- UI Controls ---
@@ -148,24 +252,77 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     navAdmin.onclick = () => {
+        if (currentUser.activeRole !== 'admin') {
+            alert("u don't have acces to this side untill u loging as the admin console.");
+            return;
+        }
         dashView.classList.add('hidden'); schedulesView.classList.add('hidden'); adminView.classList.remove('hidden');
         navDash.classList.remove('active'); navSchedules.classList.remove('active'); navAdmin.classList.add('active');
-        
-        // Simple admin view placeholder if it doesn't have content
-        if(adminView.innerHTML.trim() === '') {
-            adminView.innerHTML = `
-                <div class="dash-header">
-                    <div class="dash-greeting"><h2>ADMINISTRATION CONTROLS</h2><p>Restricted Access Level</p></div>
-                </div>
-                <div class="glass-panel" style="max-width:100%; border:1px solid var(--accent-orchid);">
-                    <p style="color:#fff;">Admin panel initialized. System modules can be managed here.</p>
-                </div>
-            `;
-        }
+        renderAdminFleet();
     };
 
     generateBtn.onclick = generateRotation;
     pdfBtn.onclick = () => window.print();
+
+    // Orientation Toggles
+    const orientationRadios = document.getElementsByName('pageOrientation');
+    orientationRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            const mode = e.target.value;
+            pdfReport.classList.remove('portrait-mode', 'landscape-mode');
+            pdfReport.classList.add(`${mode}-mode`);
+        });
+    });
+
+    const reportPrintBtn = document.getElementById('reportPrintBtn');
+    if (reportPrintBtn) reportPrintBtn.onclick = () => window.print();
+
+    const reportDownloadBtn = document.getElementById('reportDownloadBtn');
+    if (reportDownloadBtn) {
+        reportDownloadBtn.onclick = () => {
+            const element = document.getElementById('pdfReport');
+            const monthName = schedMonthSelect.options[schedMonthSelect.selectedIndex].text;
+            const yearName = schedYearSelect.value;
+            const orientation = document.querySelector('input[name="pageOrientation"]:checked').value;
+            
+            const opt = {
+                margin: 0.5,
+                filename: `SACCO_Rotation_${monthName}_${yearName}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false },
+                jsPDF: { unit: 'in', format: 'a4', orientation: orientation }
+            };
+            
+            // Temporary hide print buttons from PDF if not already handled by no-print
+            html2pdf().set(opt).from(element).save();
+        };
+    }
+
+    const headerDownloadBtn = document.getElementById('headerDownloadBtn');
+    if (headerDownloadBtn) {
+        headerDownloadBtn.onclick = () => {
+            const rdb = document.getElementById('reportDownloadBtn');
+            if (rdb) rdb.click();
+        };
+    }
+
+    // Role Switcher Logic
+    const roleOpts = document.querySelectorAll('.role-opt');
+    const loginCard = document.getElementById('loginCard');
+    let selectedRole = 'driver';
+
+    roleOpts.forEach(opt => {
+        opt.onclick = () => {
+            roleOpts.forEach(o => o.classList.remove('active'));
+            opt.classList.add('active');
+            selectedRole = opt.dataset.role;
+            if (selectedRole === 'admin') {
+                loginCard.classList.add('admin-mode');
+            } else {
+                loginCard.classList.remove('admin-mode');
+            }
+        };
+    });
 
     // Login Form
     document.getElementById('directLoginForm').onsubmit = (e) => {
@@ -173,8 +330,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const email = document.getElementById('loginEmail').value.trim();
         const pass = document.getElementById('loginPass').value.trim();
         const racers = JSON.parse(localStorage.getItem('nfs_racers') || '[]');
+        
         const user = racers.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === pass);
+        
         if (user) {
+            if (selectedRole === 'admin' && user.role !== 'admin') {
+                alert("ACCESS REJECTED: Admin clearance required for this terminal.");
+                return;
+            }
+            
+            // Set the ACTIVE role based on the login mode chosen
+            user.activeRole = selectedRole; 
+            
             currentUser = user; 
             localStorage.setItem('sacco_session_v3.2', JSON.stringify(user));
             const btn = document.querySelector('.btn-ignition');

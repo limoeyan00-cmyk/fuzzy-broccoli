@@ -10,7 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@200;400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=1.1">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body class="nfs-pro-theme" data-theme="racer">
 <!-- 🚦 LOCKED: CINEMATIC LOGIN GATEWAY V3.3 | DO NOT ALTER LAYOUT OR IDS -->
@@ -25,6 +26,12 @@
         <div class="gateway-control">
             <div id="loginCard" class="glass-panel">
                 <header class="auth-header"><h1>SECURE CHECK-IN</h1><p>GRID AUTHENTICATION REQUIRED</p></header>
+                
+                <div class="role-selector" style="margin: 20px 0; position: relative; z-index: 100; border: 2px solid #fff; box-shadow: 0 0 15px rgba(255,255,255,0.2);">
+                    <div class="role-opt active" data-role="driver" style="cursor: pointer; text-align: center; flex: 1; padding: 15px; font-weight: 900;">DRIVER ACCESS</div>
+                    <div class="role-opt" data-role="admin" style="cursor: pointer; text-align: center; flex: 1; padding: 15px; font-weight: 900;">ADMIN CONSOLE</div>
+                </div>
+
                 <form id="directLoginForm" class="nfs-form">
                     <div class="form-grid">
                         <div class="input-field"><i class="fas fa-envelope"></i><input type="email" id="loginEmail" placeholder="Email" required></div>
@@ -68,7 +75,7 @@
             <ul class="nav-links">
                 <li class="active" id="navDash"><a href="#"><i class="fas fa-th-large"></i> DASHBOARD</a></li>
                 <li id="navSchedules"><a href="#"><i class="fas fa-calendar-alt"></i> SCHEDULES</a></li>
-                <li id="navAdmin" class="hidden"><a href="#"><i class="fas fa-shield-alt neon-orchid"></i> ADMIN PANEL</a></li>
+                <li id="navAdmin"><a href="#"><i class="fas fa-shield-alt neon-orchid"></i> ADMIN PANEL</a></li>
             </ul>
             <div class="theme-control">
                 <p>STYLE GRID</p>
@@ -132,9 +139,10 @@
                 <div class="glass-panel no-padding shadow-none" style="background: var(--bg-card); border-color: var(--border-color); width: 100%; max-width: 100%;">
                     <header class="section-header no-print">
                         <h3 style="font-family: 'Orbitron', sans-serif;">SACCO ROTATION ENGINE</h3>
-                        <div class="actions">
+                        <div class="actions" id="schedulerActions">
                             <button id="generateBtn" class="btn-nfs-small cyan">GENERATE CHART</button>
-                            <button id="pdfBtn" class="btn-nfs-small green">CONVERT TO PDF <i class="fas fa-file-pdf"></i></button>
+                            <button id="pdfBtn" class="btn-nfs-small green" style="display: none;">CONVERT TO PDF <i class="fas fa-file-pdf"></i></button>
+                            <button id="headerDownloadBtn" class="btn-nfs-small orchid" style="display: none; background: var(--accent-orchid);">DOWNLOAD PDF <i class="fas fa-download"></i></button>
                         </div>
                     </header>
                     
@@ -155,6 +163,17 @@
                             <div><label>MONTH</label><select id="schedMonth"></select></div>
                             <div><label>YEAR</label><select id="schedYear"></select></div>
                         </div>
+                        <div class="input-group">
+                            <label>ORIENTATION</label>
+                            <div class="orientation-controls" style="display: flex; gap: 10px; margin-top: 10px;">
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; color: #fff; font-size: 0.8rem;">
+                                    <input type="radio" name="pageOrientation" value="portrait" checked style="width: auto;"> PORTRAIT
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; color: #fff; font-size: 0.8rem;">
+                                    <input type="radio" name="pageOrientation" value="landscape" style="width: auto;"> LANDSCAPE
+                                </label>
+                            </div>
+                        </div>
                     </div>
                     <div class="scheduler-controls no-print" style="padding: 20px 30px;">
                          <label>VEHICLE NUMBERS (Comma Separated)</label>
@@ -162,7 +181,7 @@
                     </div>
 
                     <!-- THE OFFICIAL PDF REPORT -->
-                    <div id="pdfReport" class="official-report">
+                    <div id="pdfReport" class="official-report portrait-mode">
                         <div class="report-header">
                             <h2 id="reportTitleHeader">--</h2>
                             <h3 id="reportStageHeader">--</h3>
@@ -176,6 +195,10 @@
                         <div class="report-footer">
                             <p>SIGN;…………………………………………….</p>
                             <p><strong>VICE CHAIRMAN</strong></p>
+                        </div>
+                        <div class="report-actions no-print" style="margin-top: 30px; display: flex; gap: 20px; justify-content: center;">
+                             <button id="reportPrintBtn" class="btn-ignition pulsing" style="flex: 1; max-width: 250px; padding: 15px;">PRINT CHART <i class="fas fa-print"></i></button>
+                             <button id="reportDownloadBtn" class="btn-ignition pulsing orchid" style="flex: 1; max-width: 250px; padding: 15px; background: var(--accent-orchid);">DOWNLOAD PDF <i class="fas fa-download"></i></button>
                         </div>
                     </div>
                 </div>
