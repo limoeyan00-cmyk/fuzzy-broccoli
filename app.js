@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     navAdmin.onclick = () => {
         if (currentUser.activeRole !== 'admin') {
-            alert("u don't have acces to this side untill u loging as the admin console.");
+            alert("ACCESS REJECTED: Admin clearance required to view this section. Please log in via the Admin Console.");
             return;
         }
         dashView.classList.add('hidden'); schedulesView.classList.add('hidden'); adminView.classList.remove('hidden');
